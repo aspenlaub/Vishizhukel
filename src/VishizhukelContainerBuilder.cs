@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Threading.Tasks;
 using Aspenlaub.Net.GitHub.CSharp.Dvin.Components;
 using Aspenlaub.Net.GitHub.CSharp.Pegh.Components;
@@ -25,7 +26,8 @@ public static class VishizhukelContainerBuilder {
         return await UseVishizhukelAndPeghOptionallyDvinAsync(builder, applicationName, true);
     }
 
-    private static async Task<ContainerBuilder> UseVishizhukelAndPeghOptionallyDvinAsync(ContainerBuilder builder, string applicationName, bool useDvin) {
+    private static async Task<ContainerBuilder> UseVishizhukelAndPeghOptionallyDvinAsync(ContainerBuilder builder, string applicationName,
+            bool useDvin) {
         if (useDvin) {
             builder.UseDvinAndPegh(applicationName);
         } else {
@@ -39,6 +41,9 @@ public static class VishizhukelContainerBuilder {
         builder.RegisterType<SecuredHttpGate>().As<ISecuredHttpGate>();
         builder.RegisterType<TextFileWriter>().As<ITextFileWriter>();
         builder.RegisterType<WebFileSource>().As<IWebFileSource>();
+
+        CheckExecutable();
+
         return builder;
     }
 
@@ -50,7 +55,8 @@ public static class VishizhukelContainerBuilder {
         return await UseVishizhukelAndPeghOptionallyDvinAsync(services, applicationName, true);
     }
 
-    private static async Task<IServiceCollection> UseVishizhukelAndPeghOptionallyDvinAsync(this IServiceCollection services, string applicationName, bool useDvin) {
+    private static async Task<IServiceCollection> UseVishizhukelAndPeghOptionallyDvinAsync(this IServiceCollection services, string applicationName,
+            bool useDvin) {
         if (useDvin) {
             services.UseDvinAndPegh(applicationName);
         } else {
@@ -64,6 +70,9 @@ public static class VishizhukelContainerBuilder {
         services.AddTransient<ISecuredHttpGate, SecuredHttpGate>();
         services.AddTransient<ITextFileWriter, TextFileWriter>();
         services.AddTransient<IWebFileSource, WebFileSource>();
+
+        CheckExecutable();
+
         return services;
     }
 
@@ -76,5 +85,14 @@ public static class VishizhukelContainerBuilder {
         return errorsAndInfos.AnyErrors()
             ? throw new Exception(errorsAndInfos.ErrorsToString())
             : securedHttpGateSettings;
+    }
+
+    private static void CheckExecutable() {
+        string exePath = Environment.ProcessPath;
+        string exeName = Path.GetFileName(exePath);
+
+        if (exeName?.StartsWith("~") ?? false) {
+            throw new Exception($"Invalid executable {exeName}");
+        }
     }
 }
