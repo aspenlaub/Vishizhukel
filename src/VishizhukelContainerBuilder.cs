@@ -1,5 +1,4 @@
 ﻿using System;
-using System.IO;
 using System.Threading.Tasks;
 using Aspenlaub.Net.GitHub.CSharp.Dvin.Components;
 using Aspenlaub.Net.GitHub.CSharp.Pegh.Components;
@@ -42,8 +41,6 @@ public static class VishizhukelContainerBuilder {
         builder.RegisterType<TextFileWriter>().As<ITextFileWriter>();
         builder.RegisterType<WebFileSource>().As<IWebFileSource>();
 
-        CheckExecutable();
-
         return builder;
     }
 
@@ -71,8 +68,6 @@ public static class VishizhukelContainerBuilder {
         services.AddTransient<ITextFileWriter, TextFileWriter>();
         services.AddTransient<IWebFileSource, WebFileSource>();
 
-        CheckExecutable();
-
         return services;
     }
 
@@ -85,14 +80,5 @@ public static class VishizhukelContainerBuilder {
         return errorsAndInfos.AnyErrors()
             ? throw new Exception(errorsAndInfos.ErrorsToString())
             : securedHttpGateSettings;
-    }
-
-    private static void CheckExecutable() {
-        string exePath = Environment.ProcessPath;
-        string exeName = Path.GetFileName(exePath);
-
-        if (exeName?.StartsWith("~") ?? false) {
-            throw new Exception($"Invalid executable {exeName}");
-        }
     }
 }
